@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <h1>Smart <span class="accent">Online Examination</span> System</h1>
+  <p class="lead text-secondary">Timed MCQ exams by subject code, instant evaluation and reports.</p>
+</div>
+<div class="row g-4 justify-content-center">
+  <div class="col-md-5">
+    <div class="card role-card">
+      <h3>🧑‍🎓 Student</h3>
+      <p class="text-secondary">Register with your USN. After the Main Admin approves you, enter your subject code or scan the exam QR code.</p>
+      <a class="btn btn-primary me-2" href="{{ url_for('student_login') }}">Login</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('student_register') }}">Register</a>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card role-card">
+      <h3>🛠️ Admin</h3>
+      <p class="text-secondary">Create questions and exams for your subject codes, share the QR code and publish results.</p>
+      <a class="btn btn-primary me-2" href="{{ url_for('admin_login') }}">Login</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_register') }}">Register</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

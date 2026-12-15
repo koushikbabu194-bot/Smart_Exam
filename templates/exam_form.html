@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if exam else 'Create' }} Exam{% endblock %}
+{% block content %}
+{% set cur = {'title': form.title if form else (exam.title if exam else ''),
+  'date': form.exam_date if form else (exam.exam_date if exam else ''),
+  'subject': form.subject_code if form else (exam.subject_code if exam else ''),
+  'dur': form.duration_min if form else (exam.duration_min if exam else 30),
+  'pass': form.pass_percent if form else (exam.pass_percent if exam else 40)} %}
+<h3 class="mb-3">{{ 'Edit' if exam else 'Create' }} Exam</h3>
+<form method="post">
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-4"><label class="form-label">Exam title</label><input name="title" value="{{ cur.title }}" class="form-control" required></div>
+  <div class="col-md-2"><label class="form-label">Subject code</label><input name="subject_code" id="subjectCode" value="{{ cur.subject }}" class="form-control text-uppercase" placeholder="BCS101" maxlength="12" required></div>
+  <div class="col-md-2"><label class="form-label">Open from (date &amp; time)</label><input type="datetime-local" name="exam_date" value="{{ cur.date }}" class="form-control" required></div>
+  <div class="col-md-2"><label class="form-label">Duration (min)</label><input type="number" name="duration_min" min="1" max="600" value="{{ cur.dur }}" class="form-control" required></div>
+  <div class="col-md-2"><label class="form-label">Pass %</label><input type="number" name="pass_percent" min="0" max="100" value="{{ cur.pass }}" class="form-control" required></div>
+</div></div>
+
+<div class="card mb-3">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>Select questions of this subject code - <b>Total marks: <span id="totalMarks">0</span></b>, <span id="selCount">0</span> selected</span>
+    <span class="d-flex gap-2">
+      <input id="filter" class="form-control form-control-sm" placeholder="Filter by topic/text" style="width:200px">
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="selAll">Select visible</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="selNone">Clear</button>
+    </span>
+  </div>
+  <div class="card-body" style="max-height:480px;overflow:auto">
+    {% for q in questions %}
+    <label class="d-flex gap-2 p-2 border-bottom q-row" data-search="{{ (q.topic ~ ' ' ~ q.text)|lower }}" data-code="{{ q.subject_code }}">
+      <input type="checkbox" class="form-check-input mt-1 qbox" name="question_ids" value="{{ q.id }}" data-marks="{{ q.marks }}" {{ 'checked' if q.id in selected }}>
+      <span><span class="badge text-bg-primary">{{ q.subject_code or 'no code' }}</span> <span class="badge text-bg-info">{{ q.topic or 'no topic' }}</span> <span class="badge text-bg-secondary">{{ q.difficulty }}</span>
+      <span class="badge text-bg-light border">{{ q.marks }}m</span><br>{{ q.text }}</span>
+    </label>
+    {% else %}
+    <p class="text-secondary mb-0">No questions yet. <a href="{{ url_for('question_new') }}">Add some</a> first.</p>
+    {% endfor %}
+  </div>
+</div>
+<button class="btn btn-primary">Save exam</button>
+<a class="btn btn-outline-secondary" href="{{ url_for('admin_exams') }}">Cancel</a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const boxes = [...document.querySelectorAll('.qbox')];
+function update() {
+  const on = boxes.filter(b => b.checked);
+  document.getElementById('totalMarks').textContent = on.reduce((s, b) => s + Number(b.dataset.marks), 0);
+  document.getElementById('selCount').textContent = on.length;
+}
+boxes.forEach(b => b.addEventListener('change', update));
+const rows = [...document.querySelectorAll('.q-row')];
+const codeInput = document.getElementById('subjectCode');
+function applyFilter() {
+  const t = document.getElementById('filter').value.toLowerCase();
+  const c = codeInput.value.replace(/\s+/g, '').toUpperCase();
+  rows.forEach(r => {
+    const codeOk = !c || r.dataset.code === c;
+    if (!codeOk) r.querySelector('.qbox').checked = false;
+    r.style.display = (codeOk && r.dataset.search.includes(t)) ? '' : 'none';
+  });
+  update();
+}
+document.getElementById('filter').addEventListener('input', applyFilter);
+codeInput.addEventListener('input', applyFilter);
+document.getElementById('selAll').onclick = () => { boxes.forEach(b => { if (b.closest('.q-row').style.display !== 'none') b.checked = true; }); update(); };
+document.getElementById('selNone').onclick = () => { boxes.forEach(b => b.checked = false); update(); };
+applyFilter();
+</script>
+{% endblock %}

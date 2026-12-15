@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<div class="card mx-auto text-center" style="max-width:520px"><div class="card-body p-4">
+  <h4>{{ exam.title }}</h4>
+  <p class="text-secondary">Submitted on {{ attempt.submitted_at|fmt_dt }}</p>
+  {% if exam.published %}
+    <div class="result-circle {{ 'pass' if attempt.result == 'Pass' else 'fail' }}">{{ attempt.percent }}%</div>
+    <h3><span class="badge text-bg-{{ 'success' if attempt.result == 'Pass' else 'danger' }}">{{ attempt.result|upper }}</span></h3>
+    <p class="fs-5">Marks: <b>{{ attempt.score }}</b> / {{ attempt.total }}</p>
+  {% else %}
+    <div class="alert alert-info">✅ Your exam was submitted. The result has not been published yet - please check again later.</div>
+  {% endif %}
+  <a class="btn btn-outline-secondary" href="{{ url_for('student_dashboard') }}">Back to dashboard</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block nav %}<span class="navbar-text fw-semibold">Exam in progress</span>{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h4 class="mb-0">{{ exam.title }}</h4>
+  <div class="card px-3 py-1"><span class="text-secondary small">Time left</span> <span id="timer" class="exam-timer">--:--</span></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-body p-4">
+    <div id="qMeta" class="text-secondary small mb-2"></div>
+    <h5 id="qText" class="mb-4"></h5>
+    <div id="qOptions"></div>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button id="prevBtn" class="btn btn-outline-secondary" type="button">← Previous</button>
+      <span id="saveStatus" class="small text-secondary"></span>
+      <button id="nextBtn" class="btn btn-primary" type="button">Next →</button>
+    </div>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><b>Questions</b><span id="progress" class="small text-secondary"></span></div>
+    <div id="palette" class="palette mb-3"></div>
+    <form id="submitForm" method="post" action="{{ url_for('exam_submit', exam_id=exam.id) }}">
+      <input type="hidden" name="answers" id="answersInput">
+      <button id="submitBtn" type="button" class="btn btn-success w-100">Submit exam</button>
+    </form>
+  </div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.EXAM_DATA = {{ exam_data|tojson }};</script>
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}

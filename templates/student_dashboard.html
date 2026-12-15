@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Welcome, {{ g.student.name }} 👋</h3>
+{% if not g.student.approved %}
+<div class="alert alert-warning">⏳ Your account is waiting for Main Admin approval. You can attend exams after it is approved.</div>
+{% else %}
+<div class="alert alert-success py-2">✔ Your account is approved.</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card stat-card"><div class="num">{{ exam_rows|length }}</div><div class="text-secondary">Exams opened</div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="num">{{ history|length }}</div><div class="text-secondary">Exams attempted</div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <form method="post" action="{{ url_for('exam_enter_code') }}">
+      <label class="form-label">Enter subject code (or scan the QR)</label>
+      <div class="input-group"><input name="code" class="form-control text-uppercase" placeholder="BCS101" required maxlength="12"><button class="btn btn-primary">Open exam</button></div>
+    </form></div></div></div>
+</div>
+
+<div class="card mb-4"><div class="card-header">My exams</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Exam</th><th>Date</th><th>Duration</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for r in exam_rows %}{% set e = r.exam %}
+  <tr><td>{{ e.title }}</td><td>{{ e.exam_date|fmt_dt }}</td><td>{{ e.duration_min }} min</td>
+  <td>{% if e.attempt_status == 'submitted' %}<span class="badge text-bg-success">Submitted</span>
+      {% elif e.attempt_status %}<span class="badge text-bg-warning">In progress</span>
+      {% else %}<span class="badge text-bg-{{ {'upcoming':'info','live':'primary','closed':'secondary'}[r.state] }}">{{ r.state }}</span>{% endif %}</td>
+  <td class="text-end">
+    {% if e.attempt_status == 'submitted' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('exam_result', exam_id=e.id) }}">View result</a>
+    {% else %}<a class="btn btn-sm btn-primary" href="{{ url_for('exam_instructions', exam_id=e.id) }}">{{ 'Resume' if e.attempt_status else 'Open' }}</a>{% endif %}
+  </td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-secondary py-4">No exams yet. Enter a subject code above to open an exam.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+<div class="card"><div class="card-header">Examination history</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Exam</th><th>Date</th><th>Status</th><th>Result</th></tr></thead><tbody>
+  {% for h in history %}
+  <tr><td>{{ h.title }}</td><td>{{ h.exam_date|fmt_dt }}</td>
+  <td>{{ 'Submitted' if h.status == 'submitted' else 'In progress' }}</td>
+  <td>{% if h.status != 'submitted' %}-{% elif h.published %}{{ h.score }}/{{ h.total }} ({{ h.percent }}%)
+      <span class="badge text-bg-{{ 'success' if h.result=='Pass' else 'danger' }}">{{ h.result }}</span>
+      {% else %}<span class="text-secondary">Not published yet</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="text-center text-secondary py-4">You have not attempted any exam yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

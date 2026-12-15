@@ -1,0 +1,17 @@
+// Paste ALL of this into a new project at script.google.com
+// Change the secret below to your own long password (same as in otp_settings.json).
+const SECRET = "CHANGE-ME";
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  if (SECRET === "CHANGE-ME" || data.secret !== SECRET) {
+    return ContentService.createTextOutput("wrong secret");
+  }
+  MailApp.sendEmail(data.to, data.subject, data.message);
+  return ContentService.createTextOutput("sent");
+}
+
+// Select this function and click Run once to give permission.
+function authorize() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "SmartExam test", "Email is allowed.");
+}

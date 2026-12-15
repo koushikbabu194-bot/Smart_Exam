@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Admin Register{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body p-4">
+  <h4 class="mb-3">Admin Registration</h4>
+  <p class="small text-secondary">The very first admin becomes the <b>Main Admin</b>. Later admins need the Main Admin's approval.</p>
+  {% if first_admin %}<div class="alert alert-info py-2 small">You are the first person to register, so you will become the <b>Main Admin</b>. Everyone after you will be a subject admin and needs your approval.</div>{% endif %}
+  <form method="post">
+    <div class="mb-3"><label class="form-label">Full name</label><input name="name" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Password (min 6)</label><input type="password" name="password" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Confirm password</label><input type="password" name="confirm" class="form-control" required></div>
+    <button class="btn btn-primary w-100">Register</button>
+  </form>
+  <hr>
+  <a class="btn btn-outline-primary w-100" target="_blank" rel="noopener" href="https://accounts.google.com/signup">Create a Gmail account (Google)</a>
+  <p class="mt-3 mb-0 small">Already registered? <a href="{{ url_for('admin_login') }}">Login</a></p>
+</div></div>
+{% endblock %}

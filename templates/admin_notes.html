@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}PDF Notes{% endblock %}
+{% block content %}
+<h3 class="mb-3">Private PDF Notes</h3>
+<p class="text-secondary">Only admins can open these files. Students have no access.</p>
+<div class="card mb-4"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">Title</label><input name="title" class="form-control" placeholder="e.g. Python Unit 1"></div>
+    <div class="col-md-5"><label class="form-label">PDF file (max 20 MB)</label><input type="file" name="pdf" accept="application/pdf,.pdf" class="form-control" required></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100">Upload &amp; extract text</button></div>
+  </form>
+</div></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Title</th><th>File</th><th>Extracted</th><th>Uploaded</th><th></th></tr></thead>
+  <tbody>
+  {% for n in notes %}
+  <tr>
+    <td>{{ n.title }}</td><td>{{ n.original_name }}</td>
+    <td>{% if n.chars %}{{ n.chars }} chars{% else %}<span class="badge text-bg-warning">no text</span>{% endif %}</td>
+    <td>{{ n.created_at }}</td>
+    <td class="text-end">
+      <a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ url_for('note_view', note_id=n.id) }}">View</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('note_download', note_id=n.id) }}">Download</a>
+      <form method="post" action="{{ url_for('note_delete', note_id=n.id) }}" class="d-inline" onsubmit="return confirm('Delete this note?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="text-center text-secondary py-4">No notes yet.</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

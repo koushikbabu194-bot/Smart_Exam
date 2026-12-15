@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Exam</th><th>Date</th><th>Submitted</th><th></th></tr></thead><tbody>
+  {% for e in exams %}
+  <tr><td>{{ e.title }}</td><td>{{ e.exam_date|fmt_dt }}</td><td>{{ e.done }}</td>
+  <td class="text-end">
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('exam_report', exam_id=e.id) }}">View</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('attendance_csv', exam_id=e.id) }}">Attendance CSV</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('results_csv', exam_id=e.id) }}">Results CSV</a>
+  </td></tr>
+  {% else %}<tr><td colspan="4" class="text-center text-secondary py-4">No exams yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

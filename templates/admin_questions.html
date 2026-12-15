@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">My Question Bank</h3>
+  <a class="btn btn-primary" href="{{ url_for('question_new') }}">+ Add question manually</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select name="subject" class="form-select" onchange="this.form.submit()">
+    <option value="">All subject codes</option>
+    {% for c in subjects %}<option value="{{ c }}" {{ 'selected' if subject==c }}>{{ c }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-5"><input name="q" value="{{ search }}" class="form-control" placeholder="Search topic or text"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div>
+</form>
+{% for q in questions %}
+<div class="card q-card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+    <div>
+      <span class="badge text-bg-primary">{{ q.subject_code or 'no code' }}</span>
+      <span class="badge text-bg-secondary">{{ q.difficulty }}</span>
+      <span class="badge text-bg-light border">{{ q.marks }} mark(s)</span>
+      {% if q.topic %}<span class="badge text-bg-info">{{ q.topic }}</span>{% endif %}
+      <span class="badge text-bg-light border">{{ q.source }}</span>
+    </div>
+    <div class="d-flex gap-1">
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('question_edit', qid=q.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('question_delete', qid=q.id) }}" onsubmit="return confirm('Delete this question?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+  </div>
+  <p class="fw-semibold mb-2">{{ q.text }}</p>
+  {% for letter, opt in [('A', q.opt_a), ('B', q.opt_b), ('C', q.opt_c), ('D', q.opt_d)] %}
+  <div class="opt {{ 'correct' if q.correct == letter }}"><b>{{ letter }}.</b> {{ opt }} {% if q.correct == letter %}✔{% endif %}</div>
+  {% endfor %}
+</div></div>
+{% else %}
+<div class="card"><div class="card-body text-center text-secondary py-5">No questions here yet.</div></div>
+{% endfor %}
+{% endblock %}

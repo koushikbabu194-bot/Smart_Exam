@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-1">Admin Dashboard</h3>
+<p class="text-secondary">You manage the questions and exams for your own subject codes.</p>
+<div class="row g-3 mb-4">
+  {% for label, value, link in [
+    ('My questions', stats.questions, url_for('admin_questions')),
+    ('Subject codes', stats.subjects, none),
+    ('My exams', stats.exams, url_for('admin_exams')),
+    ('Notes (PDF)', stats.notes, url_for('admin_notes'))] %}
+  <div class="col-6 col-lg-3"><div class="card stat-card">
+    <div class="num">{{ value }}</div><div class="text-secondary">{{ label }}</div>
+    {% if link %}<a class="stretched-link" href="{{ link }}"></a>{% endif %}
+  </div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Create questions</div><div class="card-body d-grid gap-2">
+    <a class="btn btn-primary" href="{{ url_for('admin_generate') }}">⚙️ 1. Generate questions (rule-based)</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('question_new') }}">✍️ 2. Add questions manually</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('topic_generate') }}">💡 3. Type a topic, generate by difficulty</a>
+    <p class="small text-secondary mb-0 mt-2">Every question needs a <b>subject code</b> (example: BCS101). Create the exam from the <a href="{{ url_for('admin_exams') }}">Exams</a> menu.</p>
+  </div></div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Average score per exam (%)</div><div class="card-body">
+    {% if chart_labels %}<canvas id="avgChart" height="140"></canvas>
+    {% else %}<p class="text-secondary mb-0">No submitted exams yet.</p>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if chart_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById("avgChart"), {
+  type: "bar",
+  data: { labels: {{ chart_labels|tojson }}, datasets: [{ label: "Average %", data: {{ chart_values|tojson }}, backgroundColor: "rgba(31,95,168,.75)", borderRadius: 8 }] },
+  options: { scales: { y: { min: 0, max: 100 } } }
+});
+</script>
+{% endif %}
+{% endblock %}

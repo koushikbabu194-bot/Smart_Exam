@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">Students</h3>
+  {% if waiting %}<form method="post" action="{{ url_for('student_approve_all') }}"><button class="btn btn-success">✔ Approve all waiting ({{ waiting }})</button></form>{% endif %}
+</div>
+{% if waiting_admins %}<div class="alert alert-warning">{{ waiting_admins }} admin account(s) waiting for approval. <a href="{{ url_for('admin_admins') }}">Review</a></div>{% endif %}
+<p class="text-secondary">Students can attend an exam only after you approve them.</p>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select name="status" class="form-select" onchange="this.form.submit()">
+    {% for v, l in [('all','All students'),('waiting','Waiting for approval'),('approved','Approved')] %}<option value="{{ v }}" {{ 'selected' if status==v }}>{{ l }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-5"><input name="q" value="{{ search }}" class="form-control" placeholder="Search USN, name, Gmail or phone"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>USN</th><th>Name</th><th>Phone</th><th>Gmail</th><th>Registered</th><th>Exams done</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for s in students %}
+  <tr><td>{{ s.usn }}</td><td>{{ s.name }}</td><td>{{ s.phone }}</td><td>{{ s.email }}</td><td>{{ s.created_at|fmt_dt }}</td><td>{{ s.done }}</td>
+  <td>{% if s.approved %}<span class="badge text-bg-success">Approved</span>{% else %}<span class="badge text-bg-warning">Waiting</span>{% endif %}</td>
+  <td class="text-nowrap">
+    {% if s.approved %}<form method="post" action="{{ url_for('student_revoke', student_id=s.id) }}" class="d-inline"><button class="btn btn-sm btn-outline-secondary">Remove approval</button></form>
+    {% else %}<form method="post" action="{{ url_for('student_approve', student_id=s.id) }}" class="d-inline"><button class="btn btn-sm btn-success">Approve</button></form>{% endif %}
+    <form method="post" action="{{ url_for('student_delete', student_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this student and their results?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+  </td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-secondary py-4">No students found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

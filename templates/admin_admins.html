@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Manage Admins{% endblock %}
+{% block content %}
+<h3 class="mb-3">Manage Admins</h3>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for a in admins %}
+  <tr>
+    <td>{{ a.name }}</td><td>{{ a.email }}</td>
+    <td>{% if a.is_main %}<span class="badge text-bg-warning">Main Admin</span>{% else %}Admin{% endif %}</td>
+    <td>{% if a.approved %}<span class="badge text-bg-success">Approved</span>{% else %}<span class="badge text-bg-secondary">Waiting</span>{% endif %}</td>
+    <td>
+      {% if not a.approved %}
+        <form method="post" action="{{ url_for('admin_approve', admin_id=a.id) }}" class="d-inline"><button class="btn btn-sm btn-success">Approve</button></form>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_reset_password', admin_id=a.id) }}" class="d-inline-flex gap-1">
+        <input type="text" name="new_password" class="form-control form-control-sm" placeholder="new password" style="width:140px" required minlength="6">
+        <button class="btn btn-sm btn-outline-secondary">Reset</button>
+      </form>
+      {% if not a.is_main %}
+        <form method="post" action="{{ url_for('admin_delete', admin_id=a.id) }}" class="d-inline" onsubmit="return confirm('Remove this admin?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

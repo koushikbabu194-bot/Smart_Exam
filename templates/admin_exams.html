@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Exams{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Examinations</h3>
+  <a class="btn btn-primary" href="{{ url_for('exam_new') }}">+ Create exam</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Title</th><th>Date</th><th>Duration</th><th>Questions</th><th>Marks</th><th>Subject code</th><th>Results</th><th></th></tr></thead>
+  <tbody>
+  {% for e in exams %}
+  <tr>
+    <td><a href="{{ url_for('exam_detail', exam_id=e.id) }}">{{ e.title }}</a></td>
+    <td>{{ e.exam_date|fmt_dt }}</td><td>{{ e.duration_min }} min</td><td>{{ e.qcount }}</td><td>{{ e.total_marks }}</td>
+    <td><span class="badge text-bg-primary">{{ e.subject_code }}</span></td>
+    <td>{% if e.published %}<span class="badge text-bg-success">Published</span>{% else %}<span class="badge text-bg-secondary">Hidden</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('exam_detail', exam_id=e.id) }}">Manage</a></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="text-center text-secondary py-4">No exams yet.</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

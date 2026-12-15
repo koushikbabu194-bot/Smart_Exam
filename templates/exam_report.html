@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Report - {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">{{ exam.title }} - Report</h3>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('attendance_csv', exam_id=exam.id) }}">⬇ Attendance CSV</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('results_csv', exam_id=exam.id) }}">⬇ Results CSV</a>
+    <form method="post" action="{{ url_for('exam_publish', exam_id=exam.id) }}"><button class="btn btn-{{ 'warning' if exam.published else 'success' }}">{{ 'Hide results' if exam.published else 'Publish results' }}</button></form>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="num">{{ attendance|length }}</div><div class="text-secondary">Eligible</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="num">{{ present }}</div><div class="text-secondary">Attended</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="num">{{ chart.pass }}</div><div class="text-secondary">Passed</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="num">{{ chart.fail }}</div><div class="text-secondary">Failed</div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Pass / Fail</div><div class="card-body"><canvas id="pf"></canvas></div></div></div>
+  <div class="col-md-8"><div class="card h-100"><div class="card-header">Score distribution (%)</div><div class="card-body"><canvas id="dist"></canvas></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Attendance</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>USN</th><th>Name</th><th>Status</th></tr></thead><tbody>
+    {% for a in attendance %}<tr><td>{{ a.usn }}</td><td>{{ a.name or '-' }}</td>
+    <td>{% if a.status == 'submitted' %}<span class="badge text-bg-success">Submitted</span>{% elif a.status %}<span class="badge text-bg-warning">In progress</span>{% else %}<span class="badge text-bg-secondary">Absent</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="3" class="text-center text-secondary">No approved students.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Results</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>USN</th><th>Name</th><th>Marks</th><th>%</th><th>Result</th></tr></thead><tbody>
+    {% for r in results %}<tr><td>{{ r.usn }}</td><td>{{ r.name }}</td><td>{{ r.score }}/{{ r.total }}</td><td>{{ r.percent }}</td>
+    <td><span class="badge text-bg-{{ 'success' if r.result=='Pass' else 'danger' }}">{{ r.result }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="text-center text-secondary">No submissions yet.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const c = {{ chart|tojson }};
+new Chart(document.getElementById("pf"), { type: "doughnut",
+  data: { labels: ["Pass", "Fail"], datasets: [{ data: [c.pass, c.fail], backgroundColor: ["#198754", "#dc3545"] }] } });
+new Chart(document.getElementById("dist"), { type: "bar",
+  data: { labels: ["0-20", "20-40", "40-60", "60-80", "80-100"], datasets: [{ label: "Students", data: c.buckets, backgroundColor: "rgba(124,92,255,.75)", borderRadius: 8 }] },
+  options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+</script>
+{% endblock %}

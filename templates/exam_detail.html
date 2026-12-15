@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h3 class="mb-1">{{ exam.title }}</h3>
+    <span class="badge text-bg-primary me-1">{{ exam.subject_code }}</span><span class="text-secondary">{{ exam.exam_date|fmt_dt }} • {{ exam.duration_min }} min • {{ questions|length }} questions • {{ exam.total_marks }} marks • pass {{ exam.pass_percent }}%</span>
+    <span class="badge text-bg-{{ {'upcoming':'info','live':'success','closed':'secondary'}[state] }} ms-2">{{ state }}</span>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-primary" href="{{ url_for('exam_report', exam_id=exam.id) }}">📊 Report</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('exam_edit', exam_id=exam.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('exam_toggle_closed', exam_id=exam.id) }}">
+      <button class="btn btn-{{ 'success' if exam.closed else 'outline-danger' }}">{{ 'Reopen exam' if exam.closed else 'Close exam' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('exam_publish', exam_id=exam.id) }}">
+      <button class="btn btn-{{ 'warning' if exam.published else 'success' }}">{{ 'Hide results' if exam.published else 'Publish results' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('exam_delete', exam_id=exam.id) }}" onsubmit="return confirm('Delete this exam and all its attempts?')"><button class="btn btn-outline-danger">Delete</button></form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Exam entry QR code</div><div class="card-body text-center">
+    <img src="{{ url_for('exam_qr', exam_id=exam.id) }}" alt="QR code" width="200" height="200" class="p-2 border rounded"
+         onerror="this.outerHTML='<p class=&quot;text-warning&quot;>QR image unavailable. Run: pip install qrcode[pil]</p>'">
+    <p class="mt-3 mb-1">Subject code: <b class="fs-5 accent">{{ exam.subject_code }}</b></p>
+    <p class="small text-secondary mb-0" style="word-break:break-all">{{ entry_url }}</p>
+    {% if 'localhost' in entry_url or '127.0.0.1' in entry_url %}
+    <p class="small text-warning mt-2 mb-0">Phones can't open "localhost". Open this admin page using your PC's Wi-Fi IP (e.g. http://192.168.x.x:5000) so the QR contains that address.</p>
+    {% endif %}
+  </div></div></div>
+
+  <div class="col-lg-8"><div class="card h-100"><div class="card-header">How students join</div><div class="card-body">
+    <p class="mb-2">Subject code: <b class="fs-4 accent">{{ exam.subject_code }}</b></p>
+    <ol class="mb-3">
+      <li>Students scan the QR code. The <b>login</b> page opens with the subject code filled in. New students click <b>Register</b> there.</li>
+      <li>Or they log in and type the subject code <b>{{ exam.subject_code }}</b> on their dashboard.</li>
+      <li>Only students <b>approved by the Main Admin</b> can start the exam.</li>
+    </ol>
+    <a class="btn btn-outline-primary" href="{{ url_for('exam_qr', exam_id=exam.id) }}" download="exam-{{ exam.subject_code }}-qr.png">⬇ Download QR code</a>
+  </div></div></div>
+</div>
+
+<div class="card"><div class="card-header">Questions in this exam</div><div class="card-body">
+  {% for q in questions %}<div class="mb-1">{{ loop.index }}. {{ q.text }} <span class="badge text-bg-light border">{{ q.marks }}m</span></div>{% endfor %}
+</div></div>
+{% endblock %}

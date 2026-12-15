@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Generate Questions{% endblock %}
+{% block content %}
+<h3 class="mb-1">Automatic Question Generation</h3>
+<p class="text-secondary">Rule-based Python templates only - no AI. Questions are added to your question bank under the subject code you enter.</p>
+{% for w in warnings %}<div class="alert alert-warning">⚠ {{ w }}</div>{% endfor %}
+{% for i in info %}<div class="alert alert-info">{{ i }}</div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Option A - Topic from uploaded notes</div><div class="card-body">
+    <p class="small text-secondary">Searches your {{ note_count }} uploaded note(s) for the topic.</p>
+    <form method="post">
+      <input type="hidden" name="mode" value="topic">
+      {% include "_gen_fields.html" %}
+      <button class="btn btn-primary w-100">Generate from notes</button>
+    </form>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Option B - Upload a PDF</div><div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="mode" value="pdf">
+      <div class="mb-3"><label class="form-label">PDF file</label><input type="file" name="pdf" accept="application/pdf,.pdf" class="form-control" required></div>
+      {% include "_gen_fields.html" %}
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="save_note" id="saveNote" checked><label class="form-check-label" for="saveNote">Also save this PDF in my notes</label></div>
+      <button class="btn btn-primary w-100">Generate from PDF</button>
+    </form>
+  </div></div></div>
+</div>
+{% endblock %}

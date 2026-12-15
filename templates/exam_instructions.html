@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width:640px"><div class="card-body p-4">
+  <h3>{{ exam.title }}</h3>
+  <ul class="list-unstyled text-secondary">
+    <li>📅 Starts: {{ start.strftime('%d %b %Y, %I:%M %p') }}</li>
+    <li>🟢 You can start any time after the start time. You get the full time from when you start.</li>
+    <li>⏱ Duration: {{ exam.duration_min }} minutes</li>
+    <li>❓ Questions: {{ qcount }}</li>
+    <li>🎯 Total marks: {{ exam.total_marks }} (pass: {{ exam.pass_percent }}%)</li>
+  </ul>
+  <div class="alert alert-info small">
+    One question is shown at a time. Answers are saved as you click. When the timer reaches zero the exam is submitted automatically.
+    You can submit only once. Do not refresh to "reset" the timer - it continues from the server clock.
+  </div>
+  {% if attempt and attempt.status == 'submitted' %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('exam_result', exam_id=exam.id) }}">View result status</a>
+  {% elif attempt %}
+    <form method="post" action="{{ url_for('exam_start', exam_id=exam.id) }}"><button class="btn btn-primary btn-lg w-100">Resume exam</button></form>
+  {% elif state == 'live' %}
+    <form method="post" action="{{ url_for('exam_start', exam_id=exam.id) }}"><button class="btn btn-primary btn-lg w-100">Start exam</button></form>
+  {% elif state == 'upcoming' %}
+    <div class="alert alert-warning mb-0">This exam has not started yet. Come back at the start time and refresh.</div>
+  {% else %}
+    <div class="alert alert-danger mb-0">This exam has been closed by the admin.</div>
+  {% endif %}
+</div></div>
+{% endblock %}

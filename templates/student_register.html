@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Student Register{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body p-4">
+  <h4 class="mb-3">Student Registration</h4>
+  {% if subject %}<div class="alert alert-info py-2 small">Exam subject code: <b>{{ subject }}</b>. Register once, then log in to continue.</div>{% endif %}
+  <form method="post">
+    <div class="mb-3"><label class="form-label">USN</label><input name="usn" class="form-control text-uppercase" placeholder="1XX22IS001" required></div>
+    <div class="mb-3"><label class="form-label">Full name</label><input name="name" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Phone (10 digits)</label><input name="phone" class="form-control" inputmode="numeric" required></div>
+    <div class="mb-3"><label class="form-label">Gmail</label><input type="email" name="email" class="form-control" placeholder="name@gmail.com" required></div>
+    <div class="mb-3"><label class="form-label">Password (min 6)</label><input type="password" name="password" class="form-control" required></div>
+    <button class="btn btn-primary w-100">Register</button>
+  </form>
+  <hr>
+  <a class="btn btn-outline-primary w-100 mb-2" target="_blank" rel="noopener" href="https://accounts.google.com/signup">Don't have Gmail? Create one</a>
+  <p class="mb-0 small">Already registered? <a href="{{ url_for('student_login', subject=subject or None, next=nxt or None) }}">Login</a></p>
+</div></div>
+{% endblock %}
